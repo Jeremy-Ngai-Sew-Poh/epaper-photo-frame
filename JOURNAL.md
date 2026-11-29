@@ -47,3 +47,11 @@ I wrote the code for the esp32 to connect to wifi to download .bin file from my 
 ![journal](images/journal/journal5.1.png)
 
 **Total time spent: 1 hours**
+
+# November 29: Added json fetching and parsing for playlist.json 
+
+I worked on the code to fetch the playlist.json file from my repo to get the image path and sleep time interval. then using the image path, it downloads the image .bin file from github and display it onto the epaper. it keep tracks of the image index using preferences.h.
+
+![journal](images/journal/journal6.1.png)
+
+**Total time spent: 1 hours**

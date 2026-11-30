@@ -56,3 +56,12 @@ I worked on the code to fetch the playlist.json file from my repo to get the ima
 ![journal](images/journal/journal6.2.png)
 
 **Total time spent: 1 hours**
+
+# November 30: Added WiFi connection failure error fallback
+
+I worked on making an error screen with text and a bitmap image for WiFi tiimeout error. Had some issue with the fonts compatibility because with this library, the built in font is very limited, so i had to manually convert .ttf font file into .h bitmap font file to import it. Im gonna make the error screen for other kind of error as well. 
+
+![journal](images/journal/journal7.1.png)
+![journal](images/journal/journal7.2.png)
+
+**Total time spent: 1 hours**

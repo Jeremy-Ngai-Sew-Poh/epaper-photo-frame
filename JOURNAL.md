@@ -65,3 +65,11 @@ I worked on making an error screen with text and a bitmap image for WiFi tiimeou
 ![journal](images/journal/journal7.2.png)
 
 **Total time spent: 1 hours**
+
+# December 1: Added more error fallback and added auto center text function
+
+I worked on a bunch of error fallback that could happen when fetching the json file and images, well since i wanted to make the text centered, i had to make a simple function to use the display width to minus the text width and divide by 2 to find the center x. Since every fonts has different size, i had to also add the font support. Next, im gonna optimise my code!
+
+![journal](images/journal/journal8.1.png)
+
+**Total time spent: 1 hours**

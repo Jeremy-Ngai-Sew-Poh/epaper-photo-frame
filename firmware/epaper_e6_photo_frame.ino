@@ -1,6 +1,7 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <ArduinoJson.h>
 #include <Preferences.h>
 
 #include <Seeed_GFX.h>
@@ -8,20 +9,21 @@
 #include "panel/configs/Seeed_Panel_Configs.h"
 #include "driver/epaper/Driver_ED2208.h"
 #include "panel/Panel_EPaper.h"
+#include "Helvetica18pt7b.h"
 #include "secrets.h"
+#include "image.h"
 
 #define VOLTAGE_PIN A0
 #define ADC_ENABLE_PIN A5
 
 #define uS_TO_M_FACTOR 60000000ULL
-#define sleepTime 30
 
 Seeed_GFX display;
 Preferences preferences;
 
-const char* GH_OWNER = "Jeremy-Ngai-Sew-Poh";
-const char* GH_REPO = "epaper_photo_list";
-const char* BIN_PATH = "images/photo_02.bin";
+const char* BIN_PATH = "";
+
+int sleepTime = 30;
 
 void setup() {
   Serial.begin(115200);
@@ -53,7 +55,7 @@ void setup() {
   }
 
   //reserve psram for array
-  size_t bufSize = ((size_t)display.width() * (size_t)display.height()) / 2; //192,000 bytes
+  size_t bufSize = ((size_t)display.width() * (size_t)display.height()) / 2;  //192,000 bytes
   uint8_t* buf = (uint8_t*)ps_malloc(bufSize);
   if (!buf) {
     Serial.println("PSRAM failed.");
@@ -61,52 +63,132 @@ void setup() {
   }
 
   WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
+
+  const unsigned long WIFI_TIMEOUT_MS = 15000;
+  unsigned long startAttemptTime = millis();
+
+  while (WiFi.status() != WL_CONNECTED && (millis() - startAttemptTime < WIFI_TIMEOUT_MS)) {
     Serial.print(".");
     delay(300);
   }
-  Serial.println("\nWiFi connected.");
-  
 
-  WiFiClientSecure client;
-  client.setInsecure();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("\nWiFi connected.");
+  } else {
+    Serial.println("WiFi timed out.");
+    WiFi.disconnect(true);
+    displayError(1);
+  }
 
-  HTTPClient http;
-  String imgUrl = "https://api.github.com/repos/" + String(GH_OWNER) + "/" + String(GH_REPO) + "/contents/" + String(BIN_PATH) + "?ref=main";
+  String jsonUrl = "https://api.github.com/repos/" + String(GH_OWNER) + "/" + String(GH_REPO) + "/contents/playlist.json?ref=main";
 
-  http.begin(client, imgUrl);
-  http.addHeader("Authorization", String("Bearer ") + GITHUB_PAT);
-  http.addHeader("Accept", "application/vnd.github.raw");
-  http.addHeader("User-Agent", "ESP32");
+  WiFiClientSecure client1;
+  client1.setInsecure();
+  HTTPClient http1;
 
-  int code = http.GET();
-  Serial.printf("HTTP code: %d . Size: %d\n", code, http.getSize());
+  http1.begin(client1, jsonUrl);
+  http1.addHeader("Authorization", String("Bearer ") + GITHUB_PAT);
+  http1.addHeader("Accept", "application/vnd.github.raw");
+  http1.addHeader("User-Agent", "ESP32");
 
-  if (code == 200) {
-    WiFiClient* stream = http.getStreamPtr();
-    size_t got = 0;
-    while (http.connected() && got < bufSize) {
-      if (stream->available()) {
-        got += stream->readBytes(buf + got, bufSize - got);
-      } else {
-        delay(1);
+  int code1 = http1.GET();
+  Serial.print("JSON status: ");
+  Serial.println(code1);
+
+  if (code1 == 200) {
+    String jsonText = http1.getString();
+    //Serial.print(jsonText);
+    http1.end();
+
+    JsonDocument doc;
+    DeserializationError err = deserializeJson(doc, jsonText);
+
+    if (!err) {
+      int rev = doc["rev"];
+      sleepTime = doc["interval_min"];
+      int totalItems = doc["items"].size();
+
+      if (totalItems > 0) {
+        preferences.begin("images", false);
+        int lastRev = preferences.getInt("rev", -1);
+        int lastIdx = preferences.getInt("idx", -1);
+
+        int nextIdx = lastIdx + 1;
+
+        if (rev != lastRev || nextIdx >= totalItems) {
+          nextIdx = 0;
+        }
+
+        String imgPath = doc["items"][nextIdx].as<String>();
+        Serial.print("Photo index: ");
+        Serial.println(nextIdx);
+        Serial.print("Photo name: ");
+        Serial.println(imgPath);
+
+        String imgUrl = "https://api.github.com/repos/" + String(GH_OWNER) + "/" + String(GH_REPO) + "/contents/" + imgPath + "?ref=main";
+
+        WiFiClientSecure client2;
+        client2.setInsecure();
+        HTTPClient http2;
+
+        http2.begin(client2, imgUrl);
+        http2.addHeader("Authorization", String("Bearer ") + GITHUB_PAT);
+        http2.addHeader("Accept", "application/vnd.github.raw");
+        http2.addHeader("User-Agent", "ESP32");
+
+        int code2 = http2.GET();
+        Serial.print("BIN status: ");
+        Serial.println(code2);
+
+        if (code2 == 200) {
+          WiFiClient* stream = http2.getStreamPtr();
+          int got = 0;
+          while (http2.connected() && got < bufSize) {
+            if (stream->available() > 0) {
+              int n = stream->readBytes(buf + got, bufSize - got);
+              got = got + n;
+            } else {
+              delay(1);
+            }
+          }
+          Serial.print("Downloaded bytes: ");
+          Serial.println(got);
+
+          if (got == bufSize) {
+            display.fillScreen(TFT_WHITE);
+            display.pushImage4BPP(0, 0, display.width(), display.height(), buf, true);
+            display.refresh();
+
+            preferences.putInt("rev", rev);
+            preferences.putInt("idx", nextIdx);
+            Serial.print("Saved rev: ");
+            Serial.println(rev);
+            Serial.print("Saved idx: ");
+            ;
+            Serial.println(nextIdx);
+          }
+        } else {
+          Serial.print("BIN: HTTP REQUEST FAILED: ");
+          Serial.println(code2);
+          displayError(4);
+        }
+        http2.end();
+        preferences.end();
       }
-    }
-    Serial.printf("Downloaded %u bytes\n", (unsigned)got);
-
-    if (got == bufSize) {
-      display.fillScreen(TFT_WHITE);
-      display.pushImage4BPP(0, 0, display.width(), display.height(), buf, true);
-      display.refresh();
+    } else {
+      Serial.print("JSON: JSON PARSING FAILED: ");
+      Serial.println(err.f_str());
+      displayError(3);
     }
   } else {
-    Serial.println(http.getString());
+    http1.end();
+    Serial.print("JSON: HTTP REQUEST FAILED: ");
+    Serial.println(code1);
+    displayError(2);
   }
-  
-  http.end();
   free(buf);
 
-  enterDeepSleep(sleepTime);
+  enterDeepSleep();
 }
 
 void loop() {
@@ -136,9 +218,52 @@ void checkBattery() {
   digitalWrite(ADC_ENABLE_PIN, LOW);
 
   delay(100);
+
+  if (btyLevel <= 0) {
+    displayError(0);
+  }
 }
 
-void enterDeepSleep(int sleepTime) {
+void enterDeepSleep() {
+  Serial.print("Sleeping for ");
+  Serial.print(sleepTime);
+  Serial.println(" minutes.");
+  Serial.flush();
+
   esp_sleep_enable_timer_wakeup(sleepTime * uS_TO_M_FACTOR);
   esp_deep_sleep_start();
+}
+
+void displayError(int type) {
+  display.fillScreen(TFT_WHITE);
+  display.pushImage4BPP(250, 44, 300, 300, angry_face, true);
+  display.setTextColor(TFT_BLACK);
+  display.setFreeFont(&Helvetica18pt7b);
+
+  String errorText[] = {
+    "no more battery liao..",            // 0
+    "no wifi walao how i update ooo..",  // 1
+    "idk json http broken..",            // 2
+    "json parsing dunno why cannot..",   // 3
+    "bin http cannot use walao.."        // 4
+  };
+
+  const int errorCount = sizeof(errorText) / sizeof(errorText[0]);
+  if (type >= 0 && type <= errorCount) {
+    printCenteredText(errorText[type], 413, &Helvetica18pt7b);
+  } else {
+    printCenteredText("something spoilt liao idk why..", 413, &Helvetica18pt7b);
+  }
+
+  display.refresh();
+
+  enterDeepSleep();
+}
+
+void printCenteredText(String text, int yPos, const GFXfont *font) {
+  display.setFreeFont(font);
+  int16_t xCentered = (display.width() - display.textWidth(text)) / 2;
+  if (xCentered < 0) xCentered = 0;
+  display.setCursor(xCentered, yPos);
+  display.print(text);
 }

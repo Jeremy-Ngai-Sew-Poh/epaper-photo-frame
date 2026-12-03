@@ -73,3 +73,11 @@ I worked on a bunch of error fallback that could happen when fetching the json f
 ![journal](images/journal/journal8.1.png)
 
 **Total time spent: 1 hours**
+
+# December 3: Improvised code logic and fixed logic fallback so it runs smoothly
+
+I worked on fixing and improving code logic so the final product can work smoothly, for some functions theres actually some logic error i made which might lead to error sometimes when things don't go expected like when the wifi disconnected when it is fetching the image which it can be stuck on downloading it. So today no cool feature, just imrpovising!
+
+![journal](images/journal/journal9.1.png)
+
+**Total time spent: 1 hours**

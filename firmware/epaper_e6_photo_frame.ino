@@ -16,13 +16,14 @@
 #define VOLTAGE_PIN A0
 #define ADC_ENABLE_PIN A5
 
+#define LED_PIN LED_BUILTIN
+
 #define uS_TO_M_FACTOR 60000000ULL
 
 Seeed_GFX display;
 Preferences preferences;
 
-const char* BIN_PATH = "";
-
+bool lowBattery = false;
 int sleepTime = 30;
 
 void setup() {
@@ -34,6 +35,14 @@ void setup() {
   }
   delay(200);
 
+  //initialise epaper
+  if (!display.begin<Board_XIAO_ePaper_EE04, Config_Seeed_ePaper_7inch3_Colorful_ED2208>()) {
+    Serial.println("Displat init failed");
+    Serial.println(display.lastResult().message);
+    return;
+  }
+
+  pinMode(LED_PIN, OUTPUT);
   checkBattery();
 
   preferences.begin("images", false);
@@ -46,13 +55,6 @@ void setup() {
 
   Serial.print("Boot #");
   Serial.println(bootCount);
-
-  //initialise epaper
-  if (!display.begin<Board_XIAO_ePaper_EE04, Config_Seeed_ePaper_7inch3_Colorful_ED2208>()) {
-    Serial.println("Displat init failed");
-    Serial.println(display.lastResult().message);
-    return;
-  }
 
   //reserve psram for array
   size_t bufSize = ((size_t)display.width() * (size_t)display.height()) / 2;  //192,000 bytes
@@ -74,6 +76,7 @@ void setup() {
 
   if (WiFi.status() == WL_CONNECTED) {
     Serial.println("\nWiFi connected.");
+    digitalWrite(LED_PIN, LOW);
   } else {
     Serial.println("WiFi timed out.");
     WiFi.disconnect(true);
@@ -106,6 +109,7 @@ void setup() {
     if (!err) {
       int rev = doc["rev"];
       sleepTime = doc["interval_min"];
+      if (sleepTime < 5) sleepTime = 30;
       int totalItems = doc["items"].size();
 
       if (totalItems > 0) {
@@ -143,7 +147,8 @@ void setup() {
         if (code2 == 200) {
           WiFiClient* stream = http2.getStreamPtr();
           int got = 0;
-          while (http2.connected() && got < bufSize) {
+          unsigned long dlStart = millis();
+          while ((http2.connected() || stream->available() > 0) && got < bufSize && (millis() - dlStart < 20000)) {
             if (stream->available() > 0) {
               int n = stream->readBytes(buf + got, bufSize - got);
               got = got + n;
@@ -151,20 +156,26 @@ void setup() {
               delay(1);
             }
           }
+          if (got != bufSize) {
+            Serial.println("Imcomplete BIN download");
+            displayError(4);
+          }
           Serial.print("Downloaded bytes: ");
           Serial.println(got);
 
           if (got == bufSize) {
+            digitalWrite(LED_PIN, HIGH);
             display.fillScreen(TFT_WHITE);
             display.pushImage4BPP(0, 0, display.width(), display.height(), buf, true);
+            if (lowBattery) display.pushImage4BPP(735, 434, 50, 31, battery, true);
             display.refresh();
 
-            preferences.putInt("rev", rev);
+            if (rev != lastRev) preferences.putInt("rev", rev);
             preferences.putInt("idx", nextIdx);
             Serial.print("Saved rev: ");
             Serial.println(rev);
             Serial.print("Saved idx: ");
-            ;
+
             Serial.println(nextIdx);
           }
         } else {
@@ -222,9 +233,16 @@ void checkBattery() {
   if (btyLevel <= 0) {
     displayError(0);
   }
+
+  if (btyLevel <= 15) {
+    lowBattery = true;
+  }
 }
 
 void enterDeepSleep() {
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_OFF);
+
   Serial.print("Sleeping for ");
   Serial.print(sleepTime);
   Serial.println(" minutes.");
@@ -249,7 +267,7 @@ void displayError(int type) {
   };
 
   const int errorCount = sizeof(errorText) / sizeof(errorText[0]);
-  if (type >= 0 && type <= errorCount) {
+  if (type >= 0 && type < errorCount) {
     printCenteredText(errorText[type], 413, &Helvetica18pt7b);
   } else {
     printCenteredText("something spoilt liao idk why..", 413, &Helvetica18pt7b);
@@ -260,7 +278,7 @@ void displayError(int type) {
   enterDeepSleep();
 }
 
-void printCenteredText(String text, int yPos, const GFXfont *font) {
+void printCenteredText(String text, int yPos, const GFXfont* font) {
   display.setFreeFont(font);
   int16_t xCentered = (display.width() - display.textWidth(text)) / 2;
   if (xCentered < 0) xCentered = 0;

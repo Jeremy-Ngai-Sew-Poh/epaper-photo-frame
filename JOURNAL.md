@@ -81,3 +81,12 @@ I worked on fixing and improving code logic so the final product can work smooth
 ![journal](images/journal/journal9.1.png)
 
 **Total time spent: 1 hours**
+
+# December 6: Finalised case and backplate for 3d printing
+
+JLC3DP told me that since my case and backplate are wide and flat, it is very prone to wrapping and deforming after printing.. I don't think it is fixable because how many supports and ribs i add, it will also be the same thing. so i decided to heat the part in hot water and flatten the prints once it arrives. i actually have done this before, it works surprizingly well. so i finalised the 3d file to make it easier for me to flatten it once it arrives.
+
+![journal](images/journal/journal10.1.png)
+![journal](images/journal/journal10.2.png)
+
+**Total time spent: 1 hours**

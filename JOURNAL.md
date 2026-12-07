@@ -90,3 +90,11 @@ JLC3DP told me that since my case and backplate are wide and flat, it is very pr
 ![journal](images/journal/journal10.2.png)
 
 **Total time spent: 1 hours**
+
+# December 7: Write README.md 
+
+While i wait for the enclosure, i wrote the README.md about the project.
+
+![journal](images/journal/journal11.1.png)
+
+**Total time spent: 1 hours**

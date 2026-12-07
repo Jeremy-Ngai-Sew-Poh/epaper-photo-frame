@@ -1,6 +1,24 @@
 # ePaper Photo Frame (WIP)
 
-A nice, colourful ePaper display to display beautiful memories!
+A nice, colourful ePaper display to display beautiful memories! 
+
+Uses Seeed Studio XIAO ESP32 EE04 board and 7.3 inch Spectra 6 e-paper display. Pulls image remotely from your private GitHub repo, and push the image to the panel.
+
+## Design
+
+### Image Fetching
+To remotely update the picture without hassle of reflashing bitmap, it fetches raw binary images from a private GitHub repository using Private Access Token (PAT). In a nutshell, here is the entire process:
+
+1. The ESP32 wakes up from deep sleep, initialise the display, gets last image index from ROM and connects to WiFi.
+2. Sends a HTTP GET request to PAT GitHub Contents API endpoint to fetch `playlisy.json` to get images path and sleep interval.
+3. Once ESP32 parse the json file, it finds the next image order (idx + 1).
+4. Request the chosen image path with GitHub PAT, then stream the .bin raw bytes into ESP32's PSRAM buffer.
+5. Pushes the buffer to the epaper panel, and the new image index is saved. Enter deep sleep. 
+
+## Setup
+1. Create a private GitHub repo containing `playlist.json` and `images/` folder with predithered `.bin` image files.
+2. Generate GitHub PAT with Read-only access limited to the repo. 
+3. Add credential to `secrets.h`, and flash.
 
 ## Repository Structure
 * `cad/`: Fusion project file 3D print file, and acrylic board cutting file.
@@ -15,3 +33,8 @@ A nice, colourful ePaper display to display beautiful memories!
 | 606090 LiPo Battery | - | 1 | [Aliexpress](https://s.click.aliexpress.com/e/_c35iJfhT) | $8 |
 | Custom cut acrylic board | 2mm thick | 1 | - | $3 |
 | | | | | $66 |
+
+## Images
+
+## License
+This project is licensed under the GNU General Public License v2.0. See the LICENSE file for details.

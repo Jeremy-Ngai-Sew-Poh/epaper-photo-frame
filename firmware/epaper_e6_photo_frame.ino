@@ -39,6 +39,7 @@ void setup() {
   if (!display.begin<Board_XIAO_ePaper_EE04, Config_Seeed_ePaper_7inch3_Colorful_ED2208>()) {
     Serial.println("Displat init failed");
     Serial.println(display.lastResult().message);
+    enterDeepSleep();
     return;
   }
 
@@ -61,6 +62,7 @@ void setup() {
   uint8_t* buf = (uint8_t*)ps_malloc(bufSize);
   if (!buf) {
     Serial.println("PSRAM failed.");
+    enterDeepSleep();
     return;
   }
 

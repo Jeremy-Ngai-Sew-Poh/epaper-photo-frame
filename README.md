@@ -16,9 +16,10 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 5. Pushes the buffer to the epaper panel, and the new image index is saved. Enter deep sleep. 
 
 ## Setup
-1. Create a private GitHub repo containing `playlist.json` and `images/` folder with predithered `.bin` image files.
-2. Generate GitHub PAT with Read-only access limited to the repo. 
-3. Add credential to `secrets.h`, and flash.
+1. Create a private GitHub repo containing `playlist.json` and `images/` folder. 
+2. Run the `convert.py` python script to convert your image into dithered `.bin` image file. 
+3. Generate GitHub PAT with Read-only access limited to the repo. 
+4. Add credential to `secrets.h`, and flash.
 
 ## Repository Structure
 * `cad/`: Fusion project file 3D print file, and acrylic board cutting file.

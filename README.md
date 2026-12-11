@@ -22,7 +22,7 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 4. Add credential to `secrets.h`, and flash.
 
 ## Repository Structure
-* `cad/`: Fusion project file 3D print file, and acrylic board cutting file.
+* `cad/`: Fusion project file, 3D print file, and acrylic board cutting file.
 * `firmware/`: Arduino IDE sketch for ESP32.
 * `images/`: Project images and journal entries
 
@@ -38,4 +38,4 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 ## Images
 
 ## License
-This project is licensed under the GNU General Public License v2.0. See the LICENSE file for details.
+This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.

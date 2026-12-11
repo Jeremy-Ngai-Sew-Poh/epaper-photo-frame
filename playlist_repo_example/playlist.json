@@ -1,0 +1,8 @@
+{
+  "rev": 1,
+  "interval_min": 1440, // The interval in minutes for the playlist (default is 1440 minutes, which is 24 hours)
+  "items": [
+    "images/photo_01.bin",
+    "images/photo_02.bin"
+  ]
+}

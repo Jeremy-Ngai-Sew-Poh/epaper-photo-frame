@@ -33,7 +33,9 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 | XIAO ePaper Display Board(ESP32-S3) - EE04 | EE04 | 1 | [Seeed Studio](https://www.seeedstudio.com/XIAO-ePaper-Display-Board-EE04-p-6560.html?sensecap_affiliate=ubcJlOC&referring_service=link) | $10 |
 | 606090 LiPo Battery | - | 1 | [Aliexpress](https://s.click.aliexpress.com/e/_c35iJfhT) | $8 |
 | Custom cut acrylic board | 2mm thick | 1 | - | $3 |
-| | | | | $66 |
+| M2.5 Screws | 6mm length | 6 | [Aliexpress](https://s.click.aliexpress.com/e/_c34BkHBx) | $1 |
+| M3 Screws | 8mm length | 4 | [Aliexpress](https://s.click.aliexpress.com/e/_c34BkHBx) | $1 |
+| | | | | $68 |
 
 ## Images
 

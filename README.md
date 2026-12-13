@@ -25,6 +25,8 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 * `cad/`: Fusion project file, 3D print file, and acrylic board cutting file.
 * `firmware/`: Arduino IDE sketch for ESP32.
 * `images/`: Project images and journal entries
+* `playlist_repo_example/`: Private repo structure and config file.
+* `python/`: Python script to bulk dither image and export `.bin` images files.
 
 ## Bill of Material (BOM)
 | Component | Variation | Quantity | Link | Price |

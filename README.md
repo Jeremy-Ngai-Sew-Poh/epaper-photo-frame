@@ -2,6 +2,9 @@
 
 A nice, colourful ePaper display to display beautiful memories! 
 
+![Hero image](images/hero_image.jpg)
+![Back view](images/back_view.jpg)
+
 Uses Seeed Studio XIAO ESP32 EE04 board and 7.3 inch Spectra 6 e-paper display. Pulls image remotely from your private GitHub repo, and push the image to the panel.
 
 ## Design
@@ -29,6 +32,8 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 * `python/`: Python script to bulk dither image and export `.bin` images files.
 
 ## Bill of Material (BOM)
+![bom](images/bom.jpg)
+
 | Component | Variation | Quantity | Link | Price |
 | :--- | :--- | :---: | :--- | ---: |
 | 7.3" spectra™ 6 E-Ink ePaper Display | - | 1 | [Seeed Studio](https://www.seeedstudio.com/7-3inch-Six-Color-eInk-ePaper-Display-with-800x480-Pixels-p-6567.html?sensecap_affiliate=ubcJlOC&referring_service=link) | $45 |
@@ -39,7 +44,9 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 | M3 Screws | 8mm length | 4 | [Aliexpress](https://s.click.aliexpress.com/e/_c34BkHBx) | $1 |
 | | | | | $68 |
 
-## Images
+## CAD Design
+![cad front](images/cad_front.png)
+![cad back](images/cad_back.png)
 
 ## License
 This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.

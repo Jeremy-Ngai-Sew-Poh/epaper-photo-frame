@@ -1,4 +1,4 @@
-# ePaper Photo Frame (WIP)
+# ePaper Photo Frame
 
 A nice, colourful ePaper display to display beautiful memories! 
 

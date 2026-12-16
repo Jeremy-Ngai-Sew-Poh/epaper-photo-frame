@@ -47,6 +47,7 @@ To remotely update the picture without hassle of reflashing bitmap, it fetches r
 ## CAD Design
 ![cad front](images/cad_front.png)
 ![cad back](images/cad_back.png)
+Designed in Autodesk Fusion.
 
 ## License
 This project is licensed under the GNU General Public License v3.0. See the LICENSE file for details.

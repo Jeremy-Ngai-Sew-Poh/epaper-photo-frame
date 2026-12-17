@@ -7,6 +7,8 @@ A nice, colourful ePaper display to display beautiful memories!
 
 Uses Seeed Studio XIAO ESP32 EE04 board and 7.3 inch Spectra 6 e-paper display. Pulls image remotely from your private GitHub repo, and push the image to the panel.
 
+Demo video: https://vimeo.com/1256115960
+
 ## Design
 
 ### Image Fetching
